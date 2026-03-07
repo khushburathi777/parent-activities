@@ -26,12 +26,12 @@ function App() {
       </header>
 
       {/* Hero */}
-      <div className="relative overflow-hidden pt-14 pb-20 px-8 sm:px-12"
+      <div className="relative overflow-hidden flex items-center justify-center text-center px-4 py-20"
         style={{ background: 'linear-gradient(135deg, #4f46e5 0%, #7c3aed 60%, #9333ea 100%)' }}>
         <div className="absolute top-0 left-0 w-72 h-72 rounded-full opacity-10 bg-white -translate-x-1/2 -translate-y-1/2" />
         <div className="absolute bottom-0 right-0 w-96 h-96 rounded-full opacity-10 bg-white translate-x-1/3 translate-y-1/3" />
-        <div className="relative max-w-2xl mx-auto text-center">
-          <p className="text-xs font-semibold uppercase tracking-widest text-indigo-300 mb-3">
+        <div className="relative">
+          <p className="text-xs font-semibold uppercase tracking-widest text-indigo-300 mb-4">
             Activities within 50 miles of you
           </p>
           <h2 className="text-4xl sm:text-5xl font-black text-white leading-tight">
