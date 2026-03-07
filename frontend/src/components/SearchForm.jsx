@@ -118,8 +118,8 @@ export default function SearchForm({ onSubmit, loading }) {
     <form onSubmit={handleSubmit} noValidate className="space-y-0">
 
       {/* ── Intro line ── */}
-      <div className="px-8 sm:px-12 pt-8 pb-2">
-        <p className="text-sm text-gray-400 leading-relaxed">
+      <div className="px-12 sm:px-16 pt-8 pb-2">
+        <p className="text-sm font-semibold text-gray-600 leading-relaxed">
           Answer a few quick questions and we'll find 5 great things to do near you.
         </p>
       </div>
