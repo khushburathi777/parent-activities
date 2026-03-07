@@ -48,7 +48,7 @@ function App() {
       </div>
 
       {/* Form — overlaps the hero slightly */}
-      <main className="max-w-2xl mx-auto px-4 -mt-6 pb-12">
+      <main className="max-w-2xl mx-auto px-6 sm:px-10 -mt-6 pb-16">
         <SearchForm onSubmit={handleSubmit} loading={loading} />
       </main>
 

@@ -121,7 +121,7 @@ export default function SearchForm({ onSubmit, loading }) {
   }
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="space-y-3">
+    <form onSubmit={handleSubmit} noValidate className="space-y-4">
 
       {/* ── Step 1: Location ── */}
       <Accordion step={1} icon="📍" title="Where are you?" summary={form.location || null}
@@ -148,7 +148,7 @@ export default function SearchForm({ onSubmit, loading }) {
       <Accordion step={2} icon="👧" title="About your kids"
         summary={form.numKids ? `${form.numKids} kid${form.numKids > 1 ? 's' : ''}, ages: ${form.ages.filter(Boolean).join(', ') || '—'}` : null}
         open={open[2]} onToggle={() => toggleSection(2)}>
-        <div className="flex items-center gap-4 mb-6">
+        <div className="flex items-center gap-4 mb-8">
           <span className="text-sm text-gray-500 font-medium">Number of kids</span>
           <div className="flex items-center gap-3 bg-indigo-50 rounded-2xl px-4 py-2">
             <button type="button" onClick={() => setNumKids(form.numKids - 1)}
@@ -158,9 +158,9 @@ export default function SearchForm({ onSubmit, loading }) {
               className="w-8 h-8 rounded-full bg-white shadow text-indigo-500 text-lg font-bold hover:bg-indigo-50 transition flex items-center justify-center">+</button>
           </div>
         </div>
-        <div className="flex flex-wrap gap-4">
+        <div className="flex flex-wrap gap-5">
           {form.ages.map((age, i) => (
-            <div key={i} className="flex flex-col items-center gap-1.5">
+            <div key={i} className="flex flex-col items-center gap-2">
               <span className="text-xs text-indigo-400 font-semibold">Kid {i + 1}</span>
               <input type="number" min="0" max="17" value={age}
                 onChange={e => setAge(i, e.target.value)} placeholder="age"
@@ -174,7 +174,7 @@ export default function SearchForm({ onSubmit, loading }) {
       <Accordion step={3} icon="✨" title="What do they love?"
         summary={form.interests.length ? form.interests.join(' · ') : null}
         open={open[3]} onToggle={() => toggleSection(3)} error={errors.interests}>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-3">
           {INTERESTS.map(({ label, icon }) => {
             const selected = form.interests.includes(label)
             return (
@@ -195,17 +195,17 @@ export default function SearchForm({ onSubmit, loading }) {
       <Accordion step={4} icon="🗓️" title="When & how long?"
         summary={form.schedule && form.timeAvailable ? `${form.schedule} · ${form.timeAvailable}` : null}
         open={open[4]} onToggle={() => toggleSection(4)}>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-8">
           <div>
-            <p className="text-xs font-bold text-indigo-400 uppercase tracking-wider mb-3">Schedule</p>
-            <div className="flex gap-2 flex-wrap">
+            <p className="text-xs font-bold text-indigo-400 uppercase tracking-wider mb-4">Schedule</p>
+            <div className="flex gap-3 flex-wrap">
               {['Weekdays', 'Weekends', 'Both'].map(opt => (
                 <Chip key={opt} selected={form.schedule === opt} onClick={() => setField('schedule', opt)}>{opt}</Chip>
               ))}
             </div>
           </div>
           <div>
-            <p className="text-xs font-bold text-indigo-400 uppercase tracking-wider mb-3">Time available</p>
+            <p className="text-xs font-bold text-indigo-400 uppercase tracking-wider mb-4">Time available</p>
             <select value={form.timeAvailable} onChange={e => setField('timeAvailable', e.target.value)}
               className="w-full rounded-xl border border-indigo-100 bg-indigo-50/40 px-4 py-3 text-sm font-medium text-gray-700 focus:outline-none focus:ring-2 focus:ring-indigo-400 transition cursor-pointer">
               <option>1–2 hours</option>
@@ -222,27 +222,27 @@ export default function SearchForm({ onSubmit, loading }) {
       <Accordion step={5} icon="⚙️" title="Your preferences"
         summary={[form.activityType, form.budget, form.indoorOutdoor].filter(Boolean).join(' · ')}
         open={open[5]} onToggle={() => toggleSection(5)}>
-        <div className="space-y-6">
+        <div className="space-y-8">
           <div>
-            <p className="text-xs font-bold text-indigo-400 uppercase tracking-wider mb-3">Activity type</p>
-            <div className="flex flex-wrap gap-2">
+            <p className="text-xs font-bold text-indigo-400 uppercase tracking-wider mb-4">Activity type</p>
+            <div className="flex flex-wrap gap-3">
               {['Quick outing', 'Overnight', 'Multi-day trip'].map(opt => (
                 <Chip key={opt} selected={form.activityType === opt} onClick={() => setField('activityType', opt)}>{opt}</Chip>
               ))}
             </div>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-8">
             <div>
-              <p className="text-xs font-bold text-indigo-400 uppercase tracking-wider mb-3">Budget</p>
-              <div className="flex flex-wrap gap-2">
+              <p className="text-xs font-bold text-indigo-400 uppercase tracking-wider mb-4">Budget</p>
+              <div className="flex flex-wrap gap-3">
                 {['Free', 'Under $20', 'Moderate', 'Any'].map(opt => (
                   <Chip key={opt} selected={form.budget === opt} onClick={() => setField('budget', opt)}>{opt}</Chip>
                 ))}
               </div>
             </div>
             <div>
-              <p className="text-xs font-bold text-indigo-400 uppercase tracking-wider mb-3">Setting</p>
-              <div className="flex flex-wrap gap-2">
+              <p className="text-xs font-bold text-indigo-400 uppercase tracking-wider mb-4">Setting</p>
+              <div className="flex flex-wrap gap-3">
                 {['Indoor', 'Outdoor', 'Either'].map(opt => (
                   <Chip key={opt} selected={form.indoorOutdoor === opt} onClick={() => setField('indoorOutdoor', opt)}>{opt}</Chip>
                 ))}
@@ -276,7 +276,7 @@ function Accordion({ step, icon, title, summary, open, onToggle, error, children
     <div className={`bg-white rounded-2xl shadow-sm overflow-hidden transition-all ${open ? 'shadow-indigo-100' : ''}`}>
       {/* Header — always visible, click to expand/collapse */}
       <button type="button" onClick={onToggle}
-        className="w-full flex items-center gap-3 px-5 py-4 text-left hover:bg-indigo-50/40 transition">
+        className="w-full flex items-center gap-3 px-6 py-5 text-left hover:bg-indigo-50/40 transition">
         <span className={`w-7 h-7 rounded-full text-xs font-bold flex items-center justify-center flex-shrink-0 transition-colors ${
           open ? 'bg-indigo-600 text-white' : 'bg-indigo-100 text-indigo-500'
         }`}>{step}</span>
@@ -294,10 +294,10 @@ function Accordion({ step, icon, title, summary, open, onToggle, error, children
 
       {/* Collapsible body */}
       {open && (
-        <div className="px-5 pb-5 pt-1">
-          <div className="border-t border-indigo-50 pt-4">
+        <div className="px-7 pb-8 pt-1">
+          <div className="border-t border-indigo-50 pt-6">
             {children}
-            {error && <p className="text-red-500 text-xs mt-3">{error}</p>}
+            {error && <p className="text-red-500 text-xs mt-4">{error}</p>}
           </div>
         </div>
       )}
@@ -309,7 +309,7 @@ function Accordion({ step, icon, title, summary, open, onToggle, error, children
 function Chip({ selected, onClick, children }) {
   return (
     <button type="button" onClick={onClick}
-      className={`rounded-xl px-4 py-2.5 text-sm font-semibold transition-all ${
+      className={`rounded-xl px-5 py-3 text-sm font-semibold transition-all ${
         selected
           ? 'bg-indigo-600 text-white shadow-md shadow-indigo-200'
           : 'bg-indigo-50/60 text-gray-600 border border-indigo-100 hover:bg-indigo-100'
