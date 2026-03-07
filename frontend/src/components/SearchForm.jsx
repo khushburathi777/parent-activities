@@ -226,7 +226,7 @@ export default function SearchForm({ onSubmit, loading }) {
 
       {/* ── Section 5: Preferences ── */}
       <Section step="5" title="Your preferences">
-        <div className="space-y-14">
+        <div className="space-y-20">
           <div>
             <p className="text-xs font-bold text-indigo-400 uppercase tracking-wider mb-4">Activity type</p>
             <div className="flex flex-wrap gap-3">
