@@ -244,7 +244,7 @@ export default function SearchForm({ onSubmit, loading }) {
 /* ── Always-visible section — two column: number | content ── */
 function Section({ step, title, children }) {
   return (
-    <div className="px-8 sm:px-12 py-10">
+    <div className="px-8 sm:px-12 py-20">
       <div className="flex gap-8">
         {/* Left column — large quiet step number */}
         <div className="w-10 flex-shrink-0 pt-0.5">
