@@ -14,34 +14,45 @@ function App() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen" style={{ background: 'linear-gradient(135deg, #f0f0ff 0%, #faf5ff 50%, #eff6ff 100%)' }}>
       {/* Header */}
-      <header className="bg-white border-b border-gray-100">
-        <div className="max-w-2xl mx-auto px-4 py-4 flex items-center gap-3">
-          <div className="w-9 h-9 rounded-xl bg-orange-500 flex items-center justify-center text-white text-lg">🗺️</div>
+      <header className="bg-white/80 backdrop-blur border-b border-indigo-50 sticky top-0 z-10">
+        <div className="max-w-2xl mx-auto px-5 py-3.5 flex items-center gap-3">
+          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center text-white text-base shadow-md shadow-indigo-200">
+            🗺️
+          </div>
           <div>
-            <p className="text-base font-bold text-gray-900 leading-none">ActivityFinder</p>
-            <p className="text-xs text-gray-400">Adventures for your kids, near you</p>
+            <p className="text-sm font-bold text-gray-900 leading-none tracking-tight">ActivityFinder</p>
+            <p className="text-xs text-indigo-400 font-medium">Adventures for your kids, near you</p>
           </div>
         </div>
       </header>
 
       {/* Hero */}
-      <div className="bg-gradient-to-br from-orange-500 to-amber-400 text-white text-center py-12 px-4">
-        <p className="text-sm font-semibold uppercase tracking-widest text-orange-100 mb-2">Within 50 miles of you</p>
-        <h2 className="text-4xl font-bold mb-3">Find the perfect family activity</h2>
-        <p className="text-orange-100 text-sm max-w-sm mx-auto leading-relaxed">
-          Answer 5 quick questions and we'll find great things to do near you — powered by live search.
-        </p>
+      <div className="relative overflow-hidden text-center pt-12 pb-16 px-4"
+        style={{ background: 'linear-gradient(135deg, #4f46e5 0%, #7c3aed 60%, #9333ea 100%)' }}>
+        {/* Decorative blobs */}
+        <div className="absolute top-0 left-0 w-64 h-64 rounded-full opacity-10 bg-white -translate-x-1/2 -translate-y-1/2" />
+        <div className="absolute bottom-0 right-0 w-96 h-96 rounded-full opacity-10 bg-white translate-x-1/3 translate-y-1/3" />
+        <div className="relative">
+          <span className="inline-block bg-white/20 text-white/90 text-xs font-semibold uppercase tracking-widest px-4 py-1.5 rounded-full mb-4">
+            Within 50 miles · Powered by AI
+          </span>
+          <h2 className="text-4xl sm:text-5xl font-bold text-white mb-3 leading-tight">
+            Find your next<br/>family adventure
+          </h2>
+          <p className="text-indigo-200 text-sm max-w-xs mx-auto leading-relaxed">
+            Answer a few quick questions and we'll find 5 great activities near you.
+          </p>
+        </div>
       </div>
 
-      {/* Form */}
-      <main className="max-w-2xl mx-auto px-4 py-8 space-y-0">
+      {/* Form — overlaps the hero slightly */}
+      <main className="max-w-2xl mx-auto px-4 -mt-6 pb-12">
         <SearchForm onSubmit={handleSubmit} loading={loading} />
       </main>
 
-      {/* Footer */}
-      <footer className="text-center text-xs text-gray-400 py-8">
+      <footer className="text-center text-xs text-indigo-300 pb-8">
         © 2026 ActivityFinder · Built for busy parents
       </footer>
     </div>
