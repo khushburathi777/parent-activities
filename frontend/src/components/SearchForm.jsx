@@ -17,7 +17,6 @@ const INTERESTS = [
 
 const defaultForm = {
   location: '',
-  numKids: 1,
   ages: [''],
   interests: [],
   schedule: 'Weekend',
@@ -38,14 +37,14 @@ export default function SearchForm({ onSubmit, loading }) {
     if (errors[name]) setErrors(prev => ({ ...prev, [name]: null }))
   }
 
-  // Update number of kids — resize the ages array accordingly
-  function setNumKids(n) {
-    const num = Math.max(1, Math.min(10, Number(n)))
-    setForm(prev => {
-      const ages = [...prev.ages]
-      while (ages.length < num) ages.push('')
-      return { ...prev, numKids: num, ages: ages.slice(0, num) }
-    })
+  // Add another kid's age input
+  function addKid() {
+    setForm(prev => ({ ...prev, ages: [...prev.ages, ''] }))
+  }
+
+  // Remove a kid's age input
+  function removeKid(index) {
+    setForm(prev => ({ ...prev, ages: prev.ages.filter((_, i) => i !== index) }))
   }
 
   // Update a specific kid's age
@@ -118,7 +117,7 @@ export default function SearchForm({ onSubmit, loading }) {
     <form onSubmit={handleSubmit} noValidate className="space-y-0">
 
       {/* ── Intro line ── */}
-      <div className="px-12 sm:px-16 pt-8 pb-2">
+      <div className="px-12 sm:px-16 pt-12 pb-2">
         <p className="text-sm font-semibold text-gray-600 leading-relaxed">
           Answer a few quick questions and we'll find 5 great things to do near you.
         </p>
@@ -149,30 +148,29 @@ export default function SearchForm({ onSubmit, loading }) {
       <Divider />
 
       {/* ── Section 2: Kids ── */}
-      <Section step="2" title="About your kids">
-        <div className="flex items-center gap-5 mb-8">
-          <span className="text-sm text-gray-500 font-medium">Number of kids</span>
-          <div className="flex items-center gap-4 bg-indigo-50 rounded-2xl px-5 py-3">
-            <button type="button" onClick={() => setNumKids(form.numKids - 1)}
-              className="w-9 h-9 rounded-full bg-white shadow text-indigo-500 text-xl font-bold hover:bg-indigo-50 transition flex items-center justify-center">−</button>
-            <span className="text-2xl font-bold w-6 text-center text-indigo-700">{form.numKids}</span>
-            <button type="button" onClick={() => setNumKids(form.numKids + 1)}
-              className="w-9 h-9 rounded-full bg-white shadow text-indigo-500 text-xl font-bold hover:bg-indigo-50 transition flex items-center justify-center">+</button>
-          </div>
-        </div>
-        <div>
-          <p className="text-xs font-bold text-indigo-400 uppercase tracking-wider mb-4">Ages</p>
-          <div className="flex flex-wrap gap-5">
-            {form.ages.map((age, i) => (
-              <div key={i} className="flex flex-col items-center gap-2">
-                <span className="text-xs text-indigo-400 font-semibold">Kid {i + 1}</span>
+      <Section step="2" title="How old are your kids?">
+        <div className="flex flex-wrap gap-4 mb-5">
+          {form.ages.map((age, i) => (
+            <div key={i} className="flex flex-col items-center gap-2">
+              <span className="text-xs text-indigo-400 font-semibold">Kid {i + 1}</span>
+              <div className="flex items-center gap-1">
                 <input type="number" min="0" max="17" value={age}
-                  onChange={e => setAge(i, e.target.value)} placeholder="—"
+                  onChange={e => setAge(i, e.target.value)} placeholder="age"
                   className="w-16 h-14 rounded-xl border border-indigo-100 bg-indigo-50/40 text-center text-base font-bold text-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-400 transition"/>
+                {form.ages.length > 1 && (
+                  <button type="button" onClick={() => removeKid(i)}
+                    className="w-6 h-6 rounded-full bg-gray-100 text-gray-400 hover:bg-red-100 hover:text-red-400 transition text-sm flex items-center justify-center leading-none">
+                    ×
+                  </button>
+                )}
               </div>
-            ))}
-          </div>
+            </div>
+          ))}
         </div>
+        <button type="button" onClick={addKid}
+          className="text-sm font-semibold text-indigo-500 hover:text-indigo-700 transition flex items-center gap-1.5">
+          <span className="text-lg leading-none">+</span> Add another kid
+        </button>
       </Section>
 
       <Divider />
@@ -228,7 +226,7 @@ export default function SearchForm({ onSubmit, loading }) {
 
       {/* ── Section 5: Preferences ── */}
       <Section step="5" title="Your preferences">
-        <div className="space-y-8">
+        <div className="space-y-10">
           <div>
             <p className="text-xs font-bold text-indigo-400 uppercase tracking-wider mb-4">Activity type</p>
             <div className="flex flex-wrap gap-3">
@@ -237,22 +235,20 @@ export default function SearchForm({ onSubmit, loading }) {
               ))}
             </div>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-10">
-            <div>
-              <p className="text-xs font-bold text-indigo-400 uppercase tracking-wider mb-4">Budget</p>
-              <div className="flex flex-wrap gap-3">
-                {['Free', 'Under $20', 'Moderate', 'Any'].map(opt => (
-                  <Chip key={opt} selected={form.budget === opt} onClick={() => setField('budget', opt)}>{opt}</Chip>
-                ))}
-              </div>
+          <div>
+            <p className="text-xs font-bold text-indigo-400 uppercase tracking-wider mb-4">Budget</p>
+            <div className="flex flex-wrap gap-3">
+              {['Free', 'Under $20', 'Moderate', 'Any'].map(opt => (
+                <Chip key={opt} selected={form.budget === opt} onClick={() => setField('budget', opt)}>{opt}</Chip>
+              ))}
             </div>
-            <div>
-              <p className="text-xs font-bold text-indigo-400 uppercase tracking-wider mb-4">Setting</p>
-              <div className="flex flex-wrap gap-3">
-                {['Indoor', 'Outdoor', 'Either'].map(opt => (
-                  <Chip key={opt} selected={form.indoorOutdoor === opt} onClick={() => setField('indoorOutdoor', opt)}>{opt}</Chip>
-                ))}
-              </div>
+          </div>
+          <div>
+            <p className="text-xs font-bold text-indigo-400 uppercase tracking-wider mb-4">Setting</p>
+            <div className="flex flex-wrap gap-3">
+              {['Indoor', 'Outdoor', 'Either'].map(opt => (
+                <Chip key={opt} selected={form.indoorOutdoor === opt} onClick={() => setField('indoorOutdoor', opt)}>{opt}</Chip>
+              ))}
             </div>
           </div>
         </div>
