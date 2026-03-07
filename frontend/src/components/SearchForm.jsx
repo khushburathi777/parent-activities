@@ -118,7 +118,7 @@ export default function SearchForm({ onSubmit, loading }) {
     <form onSubmit={handleSubmit} noValidate className="space-y-0">
 
       {/* ── Section 1: Location ── */}
-      <Section step="1" icon="📍" title="Where are you?">
+      <Section step="1" title="Where are you?">
         <div className="flex flex-col sm:flex-row gap-3">
           <input
             type="text"
@@ -140,7 +140,7 @@ export default function SearchForm({ onSubmit, loading }) {
       <Divider />
 
       {/* ── Section 2: Kids ── */}
-      <Section step="2" icon="👧" title="About your kids">
+      <Section step="2" title="About your kids">
         <div className="flex items-center gap-5 mb-8">
           <span className="text-sm text-gray-500 font-medium">Number of kids</span>
           <div className="flex items-center gap-4 bg-indigo-50 rounded-2xl px-5 py-3">
@@ -169,7 +169,7 @@ export default function SearchForm({ onSubmit, loading }) {
       <Divider />
 
       {/* ── Section 3: Interests ── */}
-      <Section step="3" icon="✨" title="What do they love?">
+      <Section step="3" title="What do they love?">
         <div className="flex flex-wrap gap-3">
           {INTERESTS.map(({ label, icon }) => {
             const selected = form.interests.includes(label)
@@ -191,7 +191,7 @@ export default function SearchForm({ onSubmit, loading }) {
       <Divider />
 
       {/* ── Section 4: Schedule & Time ── */}
-      <Section step="4" icon="🗓️" title="When & how long?">
+      <Section step="4" title="When & how long?">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-10">
           <div>
             <p className="text-xs font-bold text-indigo-400 uppercase tracking-wider mb-4">Schedule</p>
@@ -218,7 +218,7 @@ export default function SearchForm({ onSubmit, loading }) {
       <Divider />
 
       {/* ── Section 5: Preferences ── */}
-      <Section step="5" icon="⚙️" title="Your preferences">
+      <Section step="5" title="Your preferences">
         <div className="space-y-8">
           <div>
             <p className="text-xs font-bold text-indigo-400 uppercase tracking-wider mb-4">Activity type</p>
@@ -250,7 +250,7 @@ export default function SearchForm({ onSubmit, loading }) {
       </Section>
 
       {/* ── Submit ── */}
-      <div className="pt-6 pb-2">
+      <div className="px-8 sm:px-12 pt-2 pb-10">
         <button type="submit" disabled={loading}
           className="w-full rounded-2xl text-white font-bold text-base py-5 transition-all active:scale-95 disabled:opacity-60 disabled:cursor-not-allowed shadow-lg shadow-indigo-200"
           style={{ background: 'linear-gradient(135deg, #4f46e5, #7c3aed)' }}>
@@ -269,24 +269,30 @@ export default function SearchForm({ onSubmit, loading }) {
   )
 }
 
-/* ── Always-visible section with step badge ── */
-function Section({ step, icon, title, children }) {
+/* ── Always-visible section — two column: number | content ── */
+function Section({ step, title, children }) {
   return (
-    <div className="bg-white rounded-none px-7 py-8">
-      <div className="flex items-center gap-3 mb-7">
-        <span className="w-7 h-7 rounded-full bg-indigo-600 text-white text-xs font-bold flex items-center justify-center flex-shrink-0">
-          {step}
-        </span>
-        <h3 className="text-base font-bold text-gray-800">{icon} {title}</h3>
+    <div className="px-8 sm:px-12 py-10">
+      <div className="flex gap-8">
+        {/* Left column — large quiet step number */}
+        <div className="w-10 flex-shrink-0 pt-0.5">
+          <span className="text-4xl font-black text-indigo-100 leading-none select-none">
+            {String(step).padStart(2, '0')}
+          </span>
+        </div>
+        {/* Right column — question + inputs */}
+        <div className="flex-1 min-w-0">
+          <h3 className="text-base font-bold text-gray-900 mb-6">{title}</h3>
+          {children}
+        </div>
       </div>
-      {children}
     </div>
   )
 }
 
 /* ── Hairline divider between sections ── */
 function Divider() {
-  return <div className="h-px bg-indigo-50 mx-7" />
+  return <div className="h-px bg-gray-100" />
 }
 
 /* ── Chip toggle button ── */
