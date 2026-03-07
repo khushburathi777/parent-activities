@@ -47,9 +47,11 @@ function App() {
         </div>
       </div>
 
-      {/* Form — overlaps the hero slightly */}
-      <main className="max-w-2xl mx-auto px-6 sm:px-10 -mt-6 pb-16">
-        <SearchForm onSubmit={handleSubmit} loading={loading} />
+      {/* Form card — overlaps the hero slightly */}
+      <main className="max-w-2xl mx-auto px-5 sm:px-8 -mt-6 pb-16">
+        <div className="bg-white rounded-3xl shadow-xl shadow-indigo-100 overflow-hidden">
+          <SearchForm onSubmit={handleSubmit} loading={loading} />
+        </div>
       </main>
 
       <footer className="text-center text-xs text-indigo-300 pb-8">
