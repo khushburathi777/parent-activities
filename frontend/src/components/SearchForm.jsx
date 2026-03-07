@@ -17,7 +17,7 @@ const INTERESTS = [
 
 const defaultForm = {
   location: '',
-  ages: [''],
+  ages: '',
   interests: [],
   schedule: 'Weekend',
   timeAvailable: 'Half day',
@@ -35,25 +35,6 @@ export default function SearchForm({ onSubmit, loading }) {
   function setField(name, value) {
     setForm(prev => ({ ...prev, [name]: value }))
     if (errors[name]) setErrors(prev => ({ ...prev, [name]: null }))
-  }
-
-  // Add another kid's age input
-  function addKid() {
-    setForm(prev => ({ ...prev, ages: [...prev.ages, ''] }))
-  }
-
-  // Remove a kid's age input
-  function removeKid(index) {
-    setForm(prev => ({ ...prev, ages: prev.ages.filter((_, i) => i !== index) }))
-  }
-
-  // Update a specific kid's age
-  function setAge(index, value) {
-    setForm(prev => {
-      const ages = [...prev.ages]
-      ages[index] = value
-      return { ...prev, ages }
-    })
   }
 
   // Toggle an interest tag on/off
@@ -148,29 +129,15 @@ export default function SearchForm({ onSubmit, loading }) {
       <Divider />
 
       {/* ── Section 2: Kids ── */}
-      <Section step="2" title="How old are your kids?">
-        <div className="flex flex-wrap gap-4 mb-5">
-          {form.ages.map((age, i) => (
-            <div key={i} className="flex flex-col items-center gap-2">
-              <span className="text-xs text-indigo-400 font-semibold">Kid {i + 1}</span>
-              <div className="flex items-center gap-1">
-                <input type="number" min="0" max="17" value={age}
-                  onChange={e => setAge(i, e.target.value)} placeholder="age"
-                  className="w-16 h-14 rounded-xl border border-indigo-100 bg-indigo-50/40 text-center text-base font-bold text-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-400 transition"/>
-                {form.ages.length > 1 && (
-                  <button type="button" onClick={() => removeKid(i)}
-                    className="w-6 h-6 rounded-full bg-gray-100 text-gray-400 hover:bg-red-100 hover:text-red-400 transition text-sm flex items-center justify-center leading-none">
-                    ×
-                  </button>
-                )}
-              </div>
-            </div>
-          ))}
-        </div>
-        <button type="button" onClick={addKid}
-          className="text-sm font-semibold text-indigo-500 hover:text-indigo-700 transition flex items-center gap-1.5">
-          <span className="text-lg leading-none">+</span> Add another kid
-        </button>
+      <Section step="2" title="Ages of your kids">
+        <input
+          type="text"
+          value={form.ages}
+          onChange={e => setField('ages', e.target.value)}
+          placeholder="e.g. 5, 8, 12"
+          className="w-full rounded-xl border border-indigo-100 bg-indigo-50/40 px-4 py-3.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400 transition"
+        />
+        <p className="text-xs text-gray-400 mt-2">Separate multiple ages with a comma</p>
       </Section>
 
       <Divider />
