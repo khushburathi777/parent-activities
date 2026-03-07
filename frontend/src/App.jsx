@@ -1,16 +1,63 @@
-import { useState } from 'react'
+import { useState, useRef } from 'react'
 import SearchForm from './components/SearchForm'
+import ResultsList from './components/ResultsList'
 
-export const BACKEND_URL = import.meta.env.VITE_BACKEND_URL || 'http://localhost:3001'
+const BACKEND_URL = import.meta.env.VITE_BACKEND_URL || 'http://localhost:3001'
 
 function App() {
   const [loading, setLoading] = useState(false)
+  const [loadingMore, setLoadingMore] = useState(false)
+  const [activities, setActivities] = useState([])
+  const [page, setPage] = useState(1)
+  const [error, setError] = useState('')
+  const [lastForm, setLastForm] = useState(null)
+  const resultsRef = useRef(null)
 
-  function handleSubmit(formData) {
-    // Milestone 3 will wire this up to the real API
-    console.log('Form submitted:', formData)
+  async function fetchActivities(formData, pageNum, append = false) {
+    try {
+      const res = await fetch(`${BACKEND_URL}/api/find-activities`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...formData, page: pageNum }),
+      })
+      const data = await res.json()
+      if (!res.ok) throw new Error(data.error || 'Something went wrong.')
+      if (append) {
+        setActivities(prev => [...prev, ...data.activities])
+      } else {
+        setActivities(data.activities)
+        setTimeout(() => resultsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 100)
+      }
+    } catch (err) {
+      setError(err.message || 'Something went wrong. Please try again.')
+    }
+  }
+
+  async function handleSubmit(formData) {
+    setError('')
+    setActivities([])
+    setPage(1)
+    setLastForm(formData)
     setLoading(true)
-    setTimeout(() => setLoading(false), 1500) // temporary placeholder
+    await fetchActivities(formData, 1, false)
+    setLoading(false)
+  }
+
+  async function handleSeeMore() {
+    if (!lastForm) return
+    const nextPage = page + 1
+    setPage(nextPage)
+    setLoadingMore(true)
+    await fetchActivities(lastForm, nextPage, true)
+    setLoadingMore(false)
+  }
+
+  function handleSearchAgain() {
+    setActivities([])
+    setError('')
+    setPage(1)
+    setLastForm(null)
+    window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
   return (
@@ -45,6 +92,25 @@ function App() {
         <div className="bg-white rounded-3xl shadow-xl shadow-indigo-100 overflow-hidden">
           <SearchForm onSubmit={handleSubmit} loading={loading} />
         </div>
+
+        {/* Error */}
+        {error && (
+          <div className="mt-6 bg-red-50 border border-red-200 text-red-600 rounded-2xl px-6 py-4 text-sm">
+            {error}
+          </div>
+        )}
+
+        {/* Results */}
+        {activities.length > 0 && (
+          <div ref={resultsRef} className="mt-8">
+            <ResultsList
+              activities={activities}
+              onSeeMore={handleSeeMore}
+              loadingMore={loadingMore}
+              onSearchAgain={handleSearchAgain}
+            />
+          </div>
+        )}
       </main>
 
       <footer className="text-center text-xs text-indigo-300 pb-8">
