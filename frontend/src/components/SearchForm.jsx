@@ -117,7 +117,7 @@ export default function SearchForm({ onSubmit, loading }) {
     <form onSubmit={handleSubmit} noValidate className="space-y-0">
 
       {/* ── Intro line ── */}
-      <div className="px-12 sm:px-16 pt-12 pb-2">
+      <div className="pl-24 sm:pl-32 pr-8 pt-12 pb-2">
         <p className="text-sm font-semibold text-gray-600 leading-relaxed">
           Answer a few quick questions and we'll find 5 great things to do near you.
         </p>
@@ -226,7 +226,7 @@ export default function SearchForm({ onSubmit, loading }) {
 
       {/* ── Section 5: Preferences ── */}
       <Section step="5" title="Your preferences">
-        <div className="space-y-10">
+        <div className="space-y-14">
           <div>
             <p className="text-xs font-bold text-indigo-400 uppercase tracking-wider mb-4">Activity type</p>
             <div className="flex flex-wrap gap-3">
