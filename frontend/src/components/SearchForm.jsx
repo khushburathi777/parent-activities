@@ -15,41 +15,83 @@ const INTERESTS = [
   { label: 'Reading', icon: '📚' },
 ]
 
+const BLUE = '#4A90E2'
+const BLUE_LIGHT = '#EBF5FB'
+const BLUE_BORDER = '#AED6F1'
+
 const defaultForm = {
   location: '',
   ages: '',
   interests: [],
-  schedule: 'Weekend',
-  timeAvailable: 'Half day',
+  schedule: 'Weekends',
   activityType: 'Quick outing',
   budget: 'Free',
-  indoorOutdoor: 'No preference',
+  indoorOutdoor: 'Either',
+}
+
+const STORAGE_KEY = 'activityfinder_form'
+
+function loadSaved() {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY)
+    return saved ? { ...defaultForm, ...JSON.parse(saved) } : defaultForm
+  } catch {
+    return defaultForm
+  }
+}
+
+function Card({ children }) {
+  return <div className="px-2 py-2">{children}</div>
+}
+
+function Segment({ options, value, onChange }) {
+  return (
+    <div className="flex w-full rounded-xl overflow-hidden" style={{ border: `1px solid ${BLUE_BORDER}` }}>
+      {options.map((opt, i) => {
+        const selected = value === opt
+        return (
+          <button key={opt} type="button" onClick={() => onChange(opt)}
+            className="flex-1 py-2.5 text-sm font-medium transition-all"
+            style={{
+              borderLeft: i > 0 ? `1px solid ${BLUE_BORDER}` : 'none',
+              background: selected ? BLUE : BLUE_LIGHT,
+              color: selected ? '#fff' : BLUE,
+            }}>
+            {opt}
+          </button>
+        )
+      })}
+    </div>
+  )
 }
 
 export default function SearchForm({ onSubmit, loading }) {
-  const [form, setForm] = useState(defaultForm)
+  const [form, setForm] = useState(loadSaved)
   const [errors, setErrors] = useState({})
   const [locating, setLocating] = useState(false)
 
-  // Update a simple top-level field
   function setField(name, value) {
-    setForm(prev => ({ ...prev, [name]: value }))
+    setForm(prev => {
+      const next = { ...prev, [name]: value }
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(next))
+      return next
+    })
     if (errors[name]) setErrors(prev => ({ ...prev, [name]: null }))
   }
 
-  // Toggle an interest tag on/off
   function toggleInterest(label) {
     setForm(prev => {
       const already = prev.interests.includes(label)
       const interests = already
         ? prev.interests.filter(i => i !== label)
         : [...prev.interests, label]
-      return { ...prev, interests }
+      const next = { ...prev, interests }
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(next))
+      return next
     })
     if (errors.interests) setErrors(prev => ({ ...prev, interests: null }))
   }
 
-  // Auto-detect location via browser
   function useMyLocation() {
     if (!navigator.geolocation) {
       alert('Your browser does not support location detection. Please enter your location manually.')
@@ -80,7 +122,6 @@ export default function SearchForm({ onSubmit, loading }) {
     )
   }
 
-  // Validate before submitting
   function validate() {
     const newErrors = {}
     if (!form.location.trim()) newErrors.location = 'Please enter your location.'
@@ -95,188 +136,119 @@ export default function SearchForm({ onSubmit, loading }) {
   }
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="space-y-0">
+    <form onSubmit={handleSubmit} noValidate className="flex flex-col justify-between" style={{ minHeight: 'calc(100vh - 290px)' }}>
 
-      {/* ── Intro line ── */}
-      <div className="px-8 sm:px-12 pt-12 pb-2 text-center">
-        <p className="text-sm font-semibold text-gray-600 leading-relaxed">
-          Answer a few quick questions and we'll find 5 great things to do near you.
-        </p>
-      </div>
+      {/* ── Intro ── */}
+      <p className="text-base font-bold text-gray-700 text-center px-2 pt-1">
+        Answer a few quick questions and we'll find 5 great things to do near you.
+      </p>
 
-      <Divider />
+      {/* ── Location ── */}
+      <Card>
+        <label className="block text-base font-black text-gray-900 mb-3">Where are you?</label>
+        <input
+          type="text"
+          value={form.location}
+          onChange={e => setField('location', e.target.value)}
+          placeholder="City, state or ZIP code"
+          className="w-full rounded-xl border px-4 py-3 text-sm focus:outline-none transition"
+          style={{
+            borderColor: errors.location ? '#fca5a5' : BLUE_BORDER,
+            background: errors.location ? '#fef2f2' : '#fff',
+            outline: 'none',
+          }}
+          onFocus={e => e.target.style.boxShadow = `0 0 0 2px ${BLUE_BORDER}`}
+          onBlur={e => e.target.style.boxShadow = 'none'}
+        />
+        <button type="button" onClick={useMyLocation} disabled={locating}
+          className="mt-2 w-full rounded-xl px-4 py-2.5 text-sm font-medium transition disabled:opacity-50"
+          style={{ background: BLUE_LIGHT, color: BLUE, border: `1px solid ${BLUE_BORDER}` }}>
+          {locating ? '⏳ Locating...' : '📍 Use my location'}
+        </button>
+        {errors.location && <p className="text-red-500 text-xs mt-2">{errors.location}</p>}
+      </Card>
 
-      {/* ── Section 1: Location ── */}
-      <Section step="1" title="Where are you?">
-        <div className="flex flex-col sm:flex-row gap-3">
-          <input
-            type="text"
-            value={form.location}
-            onChange={e => setField('location', e.target.value)}
-            placeholder="City, state or ZIP code"
-            className={`flex-1 rounded-xl border px-4 py-3.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400 transition ${
-              errors.location ? 'border-red-300 bg-red-50' : 'border-indigo-100 bg-indigo-50/40'
-            }`}
-          />
-          <button type="button" onClick={useMyLocation} disabled={locating}
-            className="sm:w-auto w-full whitespace-nowrap rounded-xl bg-indigo-50 text-indigo-600 border border-indigo-200 px-5 py-3.5 text-sm font-semibold hover:bg-indigo-100 transition disabled:opacity-50">
-            {locating ? '⏳ Locating...' : '📍 Use my location'}
-          </button>
-        </div>
-        {errors.location && <p className="text-red-500 text-xs mt-3">{errors.location}</p>}
-      </Section>
-
-      <Divider />
-
-      {/* ── Section 2: Kids ── */}
-      <Section step="2" title="Ages of your kids">
+      {/* ── Ages ── */}
+      <Card>
+        <label className="block text-base font-black text-gray-900 mb-3">Ages of your kids</label>
         <input
           type="text"
           value={form.ages}
           onChange={e => setField('ages', e.target.value)}
           placeholder="e.g. 5, 8, 12"
-          className="w-full rounded-xl border border-indigo-100 bg-indigo-50/40 px-4 py-3.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400 transition"
+          className="w-full rounded-xl border px-4 py-3 text-sm focus:outline-none transition"
+          style={{ borderColor: BLUE_BORDER, background: '#fff' }}
+          onFocus={e => e.target.style.boxShadow = `0 0 0 2px ${BLUE_BORDER}`}
+          onBlur={e => e.target.style.boxShadow = 'none'}
         />
         <p className="text-xs text-gray-400 mt-2">Separate multiple ages with a comma</p>
-      </Section>
+      </Card>
 
-      <Divider />
-
-      {/* ── Section 3: Interests ── */}
-      <Section step="3" title="What do they love?">
-        <div className="flex flex-wrap gap-3">
+      {/* ── Interests ── */}
+      <Card>
+        <label className="block text-base font-black text-gray-900 mb-4">What do they love?</label>
+        <div className="grid grid-cols-3 gap-2">
           {INTERESTS.map(({ label, icon }) => {
             const selected = form.interests.includes(label)
             return (
               <button key={label} type="button" onClick={() => toggleInterest(label)}
-                className={`rounded-xl px-5 py-3 text-sm font-semibold transition-all ${
-                  selected
-                    ? 'bg-indigo-600 text-white shadow-md shadow-indigo-200'
-                    : 'bg-indigo-50/60 text-gray-600 border border-indigo-100 hover:bg-indigo-100'
-                }`}>
-                <span className="mr-1.5">{icon}</span>{label}
+                className="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-medium transition-all"
+                style={{
+                  background: selected ? BLUE : BLUE_LIGHT,
+                  color: selected ? '#fff' : BLUE,
+                  border: `1px solid ${selected ? BLUE : BLUE_BORDER}`,
+                }}>
+                <span>{icon}</span>
+                <span>{label}</span>
               </button>
             )
           })}
         </div>
-        {errors.interests && <p className="text-red-500 text-xs mt-4">{errors.interests}</p>}
-      </Section>
+        {errors.interests && <p className="text-red-500 text-xs mt-3">{errors.interests}</p>}
+      </Card>
 
-      <Divider />
+      {/* ── When ── */}
+      <Card>
+        <label className="block text-base font-black text-gray-900 mb-4">When?</label>
+        <Segment options={['Weekdays', 'Weekends', 'Both']} value={form.schedule} onChange={v => setField('schedule', v)} />
+      </Card>
 
-      {/* ── Section 4: Schedule & Time ── */}
-      <Section step="4" title="When & how long?">
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-10">
+      {/* ── Preferences ── */}
+      <Card>
+        <label className="block text-base font-black text-gray-900 mb-5">Your preferences</label>
+        <div className="space-y-5">
           <div>
-            <p className="text-xs font-bold text-indigo-400 uppercase tracking-wider mb-4">Schedule</p>
-            <div className="flex gap-3 flex-wrap">
-              {['Weekdays', 'Weekends', 'Both'].map(opt => (
-                <Chip key={opt} selected={form.schedule === opt} onClick={() => setField('schedule', opt)}>{opt}</Chip>
-              ))}
-            </div>
+            <p className="text-xs font-semibold uppercase tracking-wider mb-2" style={{ color: BLUE }}>Activity type</p>
+            <Segment options={['Quick outing', 'Overnight', 'Multi-day trip']} value={form.activityType} onChange={v => setField('activityType', v)} />
           </div>
           <div>
-            <p className="text-xs font-bold text-indigo-400 uppercase tracking-wider mb-4">Time available</p>
-            <select value={form.timeAvailable} onChange={e => setField('timeAvailable', e.target.value)}
-              className="w-full rounded-xl border border-indigo-100 bg-indigo-50/40 px-4 py-3.5 text-sm font-medium text-gray-700 focus:outline-none focus:ring-2 focus:ring-indigo-400 transition cursor-pointer">
-              <option>1–2 hours</option>
-              <option>Half day</option>
-              <option>Full day</option>
-              <option>Overnight</option>
-              <option>Multi-day</option>
-            </select>
+            <p className="text-xs font-semibold uppercase tracking-wider mb-2" style={{ color: BLUE }}>Budget</p>
+            <Segment options={['Free', 'Under $20', 'Moderate', 'Any']} value={form.budget} onChange={v => setField('budget', v)} />
+          </div>
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-wider mb-2" style={{ color: BLUE }}>Setting</p>
+            <Segment options={['Indoor', 'Outdoor', 'Either']} value={form.indoorOutdoor} onChange={v => setField('indoorOutdoor', v)} />
           </div>
         </div>
-      </Section>
-
-      <Divider />
-
-      {/* ── Section 5: Preferences ── */}
-      <Section step="5" title="Your preferences">
-        <div className="space-y-20">
-          <div>
-            <p className="text-xs font-bold text-indigo-400 uppercase tracking-wider mb-4">Activity type</p>
-            <div className="flex flex-wrap gap-3">
-              {['Quick outing', 'Overnight', 'Multi-day trip'].map(opt => (
-                <Chip key={opt} selected={form.activityType === opt} onClick={() => setField('activityType', opt)}>{opt}</Chip>
-              ))}
-            </div>
-          </div>
-          <div>
-            <p className="text-xs font-bold text-indigo-400 uppercase tracking-wider mb-4">Budget</p>
-            <div className="flex flex-wrap gap-3">
-              {['Free', 'Under $20', 'Moderate', 'Any'].map(opt => (
-                <Chip key={opt} selected={form.budget === opt} onClick={() => setField('budget', opt)}>{opt}</Chip>
-              ))}
-            </div>
-          </div>
-          <div>
-            <p className="text-xs font-bold text-indigo-400 uppercase tracking-wider mb-4">Setting</p>
-            <div className="flex flex-wrap gap-3">
-              {['Indoor', 'Outdoor', 'Either'].map(opt => (
-                <Chip key={opt} selected={form.indoorOutdoor === opt} onClick={() => setField('indoorOutdoor', opt)}>{opt}</Chip>
-              ))}
-            </div>
-          </div>
-        </div>
-      </Section>
+      </Card>
 
       {/* ── Submit ── */}
-      <div className="px-8 sm:px-12 pt-2 pb-10">
-        <button type="submit" disabled={loading}
-          className="w-full rounded-2xl text-white font-bold text-base py-5 transition-all active:scale-95 disabled:opacity-60 disabled:cursor-not-allowed shadow-lg shadow-indigo-200"
-          style={{ background: 'linear-gradient(135deg, #4f46e5, #7c3aed)' }}>
-          {loading ? (
-            <span className="flex items-center justify-center gap-2">
-              <svg className="animate-spin h-5 w-5" viewBox="0 0 24 24" fill="none">
-                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/>
-                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"/>
-              </svg>
-              Finding activities...
-            </span>
-          ) : 'Find Activities →'}
-        </button>
-      </div>
-    </form>
-  )
-}
-
-/* ── Always-visible section — two column: number | content ── */
-function Section({ step, title, children }) {
-  return (
-    <div className="px-8 sm:px-12 py-20">
-      <div className="flex gap-8">
-        {/* Left column — large quiet step number */}
-        <div className="w-10 flex-shrink-0 pt-0.5">
-          <span className="text-4xl font-black text-indigo-100 leading-none select-none">
-            {String(step).padStart(2, '0')}
+      <button type="submit" disabled={loading}
+        className="w-full rounded-2xl text-white font-bold text-base py-4 transition-all active:scale-95 disabled:opacity-60 disabled:cursor-not-allowed"
+        style={{ background: BLUE, boxShadow: '0 4px 20px rgba(74,144,226,0.35)' }}>
+        {loading ? (
+          <span className="flex items-center justify-center gap-2">
+            <svg className="animate-spin h-4 w-4" viewBox="0 0 24 24" fill="none">
+              <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/>
+              <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"/>
+            </svg>
+            Finding activities...
           </span>
-        </div>
-        {/* Right column — question + inputs */}
-        <div className="flex-1 min-w-0">
-          <h3 className="text-base font-bold text-gray-900 mb-6">{title}</h3>
-          {children}
-        </div>
-      </div>
-    </div>
-  )
-}
+        ) : '🔍 Find Activities →'}
+      </button>
 
-/* ── Hairline divider between sections ── */
-function Divider() {
-  return <div className="h-px bg-gray-100" />
-}
+      <div className="pb-2" />
 
-/* ── Chip toggle button ── */
-function Chip({ selected, onClick, children }) {
-  return (
-    <button type="button" onClick={onClick}
-      className={`rounded-xl px-5 py-3 text-sm font-semibold transition-all ${
-        selected
-          ? 'bg-indigo-600 text-white shadow-md shadow-indigo-200'
-          : 'bg-indigo-50/60 text-gray-600 border border-indigo-100 hover:bg-indigo-100'
-      }`}>
-      {children}
-    </button>
+    </form>
   )
 }

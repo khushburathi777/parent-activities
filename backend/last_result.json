@@ -1,0 +1,57 @@
+{
+  "activities": [
+    {
+      "name": "5th Annual Storytelling & Drumming Festival",
+      "description": "Sat March 14, 12pm–3:30pm — free all-ages festival with live drumming, puppetry, storytelling performances, and craft-making workshops at Mastick Senior Center Social Hall in Alameda.",
+      "whyItMatches": "Free music, stories, and crafts, great for age 5",
+      "ageNote": "All ages; interactive puppetry and crafts ideal for young kids",
+      "estimatedCost": "Free",
+      "distanceMiles": "~30 miles",
+      "websiteUrl": "https://www.alamedaca.gov/Shortcut-Content/Events-Activities/Storytelling-Drumming-Festival",
+      "mismatches": [
+        "Indoor venue, not outdoor setting"
+      ]
+    },
+    {
+      "name": "South Bay Camp & School Fair (Inaugural)",
+      "description": "Sat March 14, 11am–2pm — free indoor fair at Lynbrook High School field house in San Jose featuring STEM, performing arts, nature, and summer camp exhibitors for kids of all ages.",
+      "whyItMatches": "Free STEM/science/tech camp previews, close to 95014",
+      "ageNote": "All ages; camps and programs for all children including age 5",
+      "estimatedCost": "Free",
+      "distanceMiles": "~6 miles",
+      "websiteUrl": "https://www.eventbrite.com/e/south-bay-camp-school-fair-free-in-san-jose-mar-14-tickets",
+      "mismatches": [
+        "Indoor event, not outdoor",
+        "Browsing fair rather than hands-on activity"
+      ]
+    },
+    {
+      "name": "Science Storytime (Free) – San Lorenzo Library",
+      "description": "Sat March 14 — free drop-in Science Storytime at San Lorenzo library featuring science-themed books, songs, and hands-on exploration activities for young children.",
+      "whyItMatches": "Matches science + reading interests, free, age 5 perfect",
+      "ageNote": "Preschool–early elementary; ideal for age 5",
+      "estimatedCost": "Free",
+      "distanceMiles": "~25 miles",
+      "websiteUrl": "https://www.bayareakidfun.com/family-friendly-events-in-the-bay-area/",
+      "mismatches": [
+        "Indoor library setting, not outdoor",
+        "Confirm exact time directly with San Lorenzo Library branch"
+      ]
+    },
+    {
+      "name": "SF Giants Fan Fest at Oracle Park",
+      "description": "Sat March 14 — free open-house event at Oracle Park in San Francisco with access to the dugout, clubhouse, and broadcast booth, plus meet-and-greet opportunities with Giants alumni and on-field family activations.",
+      "whyItMatches": "Free outdoor ballpark experience, all ages welcome",
+      "ageNote": "All ages; great for curious kids who love exploring new spaces",
+      "estimatedCost": "Free",
+      "distanceMiles": "~40 miles",
+      "websiteUrl": "https://www.sfgiants.com",
+      "mismatches": [
+        "Sports-focused, not science/nature/music",
+        "Farther drive ~40 miles from 95014",
+        "Can get crowded"
+      ]
+    }
+  ],
+  "page": 2
+}

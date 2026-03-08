@@ -17,8 +17,19 @@ This file documents the exact prompt sent to Claude's API for each activity sear
 ## The Prompt (sent to Claude)
 
 ```
-You are a helpful family activity assistant. Search the web for real, currently
-operating family activities near {location}.
+You are a helpful family activity assistant. Today is {dateStr}. This coming
+weekend is {weekendStr}.
+
+Search the web for TIMELY, real family activities near {location} that are
+happening THIS weekend ({weekendStr}) or are confirmed open/running this weekend.
+
+Prioritize:
+1. Special events, festivals, markets, shows, or pop-ups happening specifically
+   this weekend
+2. Recurring weekend programs (classes, story times, free museum days, etc.)
+   confirmed for this weekend
+3. Always-open venues (parks, zoos, museums) — verify they are open this weekend
+   and note any special weekend programming
 
 Parent's preferences:
 - Location: {location} (find activities within 50 miles)
@@ -30,22 +41,24 @@ Parent's preferences:
 - Budget: {budget}
 - Setting preference: {indoorOutdoor}
 
-Use web search to find REAL, currently operating activities, parks, venues, or
-events that match these preferences. Do not make up places.
+Do NOT return generic venue listings with no weekend-specific detail. Each result
+must include a specific date, time, or "open this weekend" confirmation.
 
 Return results {offset+1} through {offset+5} (this is page {page}).
-[On page 2+: Find DIFFERENT activities from what you would have returned on page 1.]
+[On page 2+: Return DIFFERENT activities from page 1.]
 
 Return ONLY a valid JSON object in this exact format, no other text:
 {
   "activities": [
     {
       "name": "Activity name",
-      "description": "2-3 sentence description of the activity",
+      "description": "2-3 sentence description including specific date/time or
+                      weekend hours",
       "whyItMatches": "Short reason why this fits the family's preferences",
       "estimatedCost": "e.g. Free, $10/person, $25 per family",
       "distanceMiles": "e.g. ~8 miles",
       "websiteUrl": "https://actual-website.com",
+      "ageNote": "e.g. 'Designed for ages 4–6' or 'General children's activity, suitable for ages 3+' or 'All-ages event — appropriate for a 5-year-old with supervision'",
       "mismatches": [
         "Any preference this does NOT satisfy, written in plain English.",
         "Empty array [] if the activity fully matches all preferences."
@@ -61,6 +74,8 @@ Return ONLY a valid JSON object in this exact format, no other text:
 
 | Variable         | Source                    | Example                        |
 |------------------|---------------------------|--------------------------------|
+| `{dateStr}`      | Server — `new Date()`     | `Friday, March 7, 2026`        |
+| `{weekendStr}`   | Server — computed         | `March 8 – March 9, 2026`      |
 | `{location}`     | Location field            | `Denver, CO`                   |
 | `{ages}`         | Ages field                | `5, 8`                         |
 | `{interests}`    | Selected interest tags    | `Outdoor, Science, Animals`    |
@@ -79,7 +94,7 @@ Return ONLY a valid JSON object in this exact format, no other text:
 | Setting       | Value                   | Reason                                      |
 |---------------|-------------------------|---------------------------------------------|
 | Model         | `claude-sonnet-4-6`     | Fast, accurate, lower cost than Opus        |
-| Max tokens    | `4000`                  | Enough for 5 detailed activity objects      |
+| Max tokens    | `2000`                  | Enough for 5 detailed activity objects      |
 | Tool          | `web_search_20250305`   | Enables Claude to search the live web       |
 
 ---
